@@ -1,4 +1,4 @@
-/* Alive Events client portal add-on  ·  version 14  ·  made with Elevate DJ EP Suite
+/* Alive Events client portal add-on  ·  version 15  ·  made with Elevate DJ EP Suite
    Loaded by one line in DJ Event Planner > Website Tools > Client Portal > Appearance > Custom Scripting Code.
    Publishing from Elevate DJ EP Suite replaces this file, so the portal picks up changes by itself. */
 (function (win, doc) {
@@ -79,6 +79,45 @@
     }
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', run); else run();
   })(window, document);
+(function (win, doc, col) {
+    var P = win && win.CanvasRenderingContext2D && win.CanvasRenderingContext2D.prototype;
+    if (!doc || !P || !Object.getOwnPropertyDescriptor) return;
+    // The theme file's own color variables win, so a design update reaches the countdown without re-pasting this;
+    // the colors baked in here are only used if the theme file isn't loaded.
+    var cache = null, at = 0;
+    function colors() {
+      var now = Date.now();
+      if (cache && now - at < 2000) return cache;
+      var cs = win.getComputedStyle ? win.getComputedStyle(doc.documentElement) : null;
+      var v = function (name, fallback) { var x = cs ? cs.getPropertyValue(name).trim() : ''; return x || fallback; };
+      cache = { ring: v('--ps-accent', col.ring), track: v('--ps-ring-track', col.track), label: v('--ps-muted', col.label), number: v('--ps-accent-text', col.number), font: v('--ps-font', col.font) };
+      at = now;
+      return cache;
+    }
+    function hook(cv) {
+      if (cv.__psColored) return;
+      cv.__psColored = true;
+      var ctx = cv.getContext && cv.getContext('2d');
+      if (!ctx) return;
+      var strokes = 0, fills = 0;
+      var save = ctx.save;
+      ctx.save = function () { strokes = 0; fills = 0; return save.apply(this, arguments); };
+      function wrap(prop, pick) {
+        var d = Object.getOwnPropertyDescriptor(P, prop);
+        if (!d || !d.set) return;
+        Object.defineProperty(ctx, prop, { configurable: true, get: function () { return d.get.call(this); }, set: function (v) { d.set.call(this, pick(v)); } });
+      }
+      wrap('strokeStyle', function () { var c = colors(); return strokes++ === 0 ? c.track : c.ring; });
+      wrap('fillStyle', function () { var c = colors(); return fills++ === 0 ? c.label : c.number; });
+      wrap('font', function (v) { var f = colors().font; return f ? String(v).replace(/(\d+(?:\.\d+)?px)\s.*$/, '$1 ' + f) : v; });
+    }
+    var tries = 0;
+    (function find() {
+      var list = doc.querySelectorAll('.countdownclock canvas');
+      for (var i = 0; i < list.length; i++) hook(list[i]);
+      if (!list.length && ++tries < 40) setTimeout(find, 250);
+    })();
+  })(window, document, {"ring":"#b98e33","track":"#e7e7e8","label":"#717274","number":"#927028","font":"'Helvetica Neue', Helvetica, Arial, sans-serif"});
 (function (win, doc, cfg) {
     if (!doc || doc.getElementById('ps-music-root')) return;
 
@@ -515,4 +554,4 @@
       seen.forEach(function (el) { if (below(el)) { el.classList.add('ps-rv'); io.observe(el); } });
       all(o.wipe).forEach(function (el) { if (below(el)) { el.classList.add('ps-wipe'); io.observe(el); } });
     }
-  })(window, document, {"buttons":".djep-actionbutton br, .djep-widgetaction br, .djep-paymentbutton br, .djep-planeventbutton br, .djep-eventdetailsbutton br, .djep-changebutton br, .djep-searchbutton br, .djep-addingplaylistbutton br, .djep-addplaylistbutton br, .djep-specialsongbutton br, #submit_payment_button br, #card-submit br, #paypal_paynowbutton br, #contact_submit br, #djep-content input[type=\"submit\"] br, #djep-content input[type=\"button\"] br, #djep-content button[type=\"submit\"] br, .ui-dialog .ui-dialog-buttonpane button br","groups":"#djep-content :is(p, div[align]):has(> :is(.djep-actionbutton, .djep-widgetaction, .djep-paymentbutton, .djep-planeventbutton, .djep-eventdetailsbutton, .djep-changebutton, .djep-searchbutton, .djep-addingplaylistbutton, .djep-addplaylistbutton, .djep-specialsongbutton, #submit_payment_button, #card-submit, #paypal_paynowbutton, #contact_submit, #djep-content input[type=\"submit\"], #djep-content input[type=\"button\"], #djep-content button[type=\"submit\"], .ui-dialog .ui-dialog-buttonpane button))","banner":false,"zoom":true,"eq":true,"spot":true,"reveal":true,"cards":".djep-welcometextbox, .djep-eventlistbox, .djep-eventslistbox, .djep-latestemailsbox, .djep-upcomingmeetingsbox, .djep-eventdatetimesbox, .djep-eventdescriptionbox, .djep-servicedetailsbox, .djep-venueinfobox, .djep-staffingbox, .djep-paymentsfinancesbox, .djep-feedetailsbox, .djep-paymenthistorybox, .djep-totalfeebox, .djep-documentsbox, .djep-relatedfilesbox, .djep-requestchangesbox, .djep-requestchangesformbox, .djep-planneraccessbox, .djep-managemusicbox, .djep-planningformsbox, .djep-timelinebox, .djep-othertoolsbox, .djep-selectyourmusicbox, .djep-makepaymentbox, .djep-contactformbox, .djep-ourcontactinfobox, .djep-emailhistorybox, .djep-emailmessagebox, .djep-contactdetailsbox, .djep-logindetailsbox, .djep-edittimelinebox, .djep-viewtimelinebox, .djep-planningformseditbox, .djep-planningformsviewbox, .djep-editweddingnamesbox, .djep-viewweddingnamesbox, .djep-viewdocumentbox, .djep-printdocumentbox, .djep-viewrequestboxes, .djep-guestrequesthowitworksbox, .djep-guestrequestsocialbox, .djep-guestrequestsettingsbox, .djep-guestrequestdescription, .djep-specialsongsbox, .djep-songrequestbox, [id=\"djep-countdownclock\"], #djep-content div[class^=\"djep-\"][class$=\"box\"]:not(.djep-requestlimitbox), #djep-content div[class^=\"djepm-\"][class*=\"box\"]:not([class*=\"playlistbox\"]), .ps-wp-card","wipe":".djep-form-sections, .djep-sectiontitle"});
+  })(window, document, {"buttons":".djep-actionbutton br, .djep-widgetaction br, .djep-paymentbutton br, .djep-planeventbutton br, .djep-eventdetailsbutton br, .djep-changebutton br, .djep-searchbutton br, .djep-addingplaylistbutton br, .djep-addplaylistbutton br, .djep-specialsongbutton br, #submit_payment_button br, #card-submit br, #paypal_paynowbutton br, #contact_submit br, #djep-content input[type=\"submit\"] br, #djep-content input[type=\"button\"] br, #djep-content button[type=\"submit\"] br, .ui-dialog .ui-dialog-buttonpane button br","groups":"#djep-content :is(p, div[align]):has(> :is(.djep-actionbutton, .djep-widgetaction, .djep-paymentbutton, .djep-planeventbutton, .djep-eventdetailsbutton, .djep-changebutton, .djep-searchbutton, .djep-addingplaylistbutton, .djep-addplaylistbutton, .djep-specialsongbutton, #submit_payment_button, #card-submit, #paypal_paynowbutton, #contact_submit, #djep-content input[type=\"submit\"], #djep-content input[type=\"button\"], #djep-content button[type=\"submit\"], .ui-dialog .ui-dialog-buttonpane button))","banner":false,"zoom":false,"eq":false,"spot":true,"reveal":true,"cards":".djep-welcometextbox, .djep-eventlistbox, .djep-eventslistbox, .djep-latestemailsbox, .djep-upcomingmeetingsbox, .djep-eventdatetimesbox, .djep-eventdescriptionbox, .djep-servicedetailsbox, .djep-venueinfobox, .djep-staffingbox, .djep-paymentsfinancesbox, .djep-feedetailsbox, .djep-paymenthistorybox, .djep-totalfeebox, .djep-documentsbox, .djep-relatedfilesbox, .djep-requestchangesbox, .djep-requestchangesformbox, .djep-planneraccessbox, .djep-managemusicbox, .djep-planningformsbox, .djep-timelinebox, .djep-othertoolsbox, .djep-selectyourmusicbox, .djep-makepaymentbox, .djep-contactformbox, .djep-ourcontactinfobox, .djep-emailhistorybox, .djep-emailmessagebox, .djep-contactdetailsbox, .djep-logindetailsbox, .djep-edittimelinebox, .djep-viewtimelinebox, .djep-planningformseditbox, .djep-planningformsviewbox, .djep-editweddingnamesbox, .djep-viewweddingnamesbox, .djep-viewdocumentbox, .djep-printdocumentbox, .djep-viewrequestboxes, .djep-guestrequesthowitworksbox, .djep-guestrequestsocialbox, .djep-guestrequestsettingsbox, .djep-guestrequestdescription, .djep-specialsongsbox, .djep-songrequestbox, [id=\"djep-countdownclock\"], #djep-content div[class^=\"djep-\"][class$=\"box\"]:not(.djep-requestlimitbox), #djep-content div[class^=\"djepm-\"][class*=\"box\"]:not([class*=\"playlistbox\"]), .ps-wp-card","wipe":".djep-form-sections, .djep-sectiontitle"});
